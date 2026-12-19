@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">My December Letter (to my daughters)</title>
+<desc id="desc">Two intersecting paths</desc>
+<defs>
+  <linearGradient id="accent" x1="0%" y1="100%" x2="100%" y2="0%">
+    <stop stop-color="#a855f7"/><stop offset=".23" stop-color="#ec4899"/>
+    <stop offset=".54" stop-color="#3b82f6"/><stop offset=".78" stop-color="#06b6d4"/>
+    <stop offset="1" stop-color="#fbbf24"/>
+  </linearGradient>
+</defs>
+<rect width="1200" height="630" fill="#ffffff"/>
+<g transform="translate(600 315) scale(1.35)" fill="none" stroke="url(#accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-145 123C-26 116 -42 -108 135 -112 M-141 -110C11 -106 4 113 143 116"/><circle cx="-145" cy="123" r="12"/><circle cx="135" cy="-112" r="12"/><circle cx="-141" cy="-110" r="12"/><circle cx="143" cy="116" r="12"/>
+</g>
+</svg>
