@@ -1,6 +1,6 @@
 """Import one public Modern Compass Beehiiv issue without rewriting its article."""
 import argparse
-from datetime import datetime, time, timedelta
+from datetime import datetime, time
 from email.utils import parsedate_to_datetime
 from html import escape
 from html.parser import HTMLParser
@@ -192,8 +192,8 @@ class Article(HTMLParser):
         return "<div>\n" + "".join(self.parts) + "\n</div>\n"
 
 
-def third_saturday(today):
-    return today.weekday() == 5 and 15 <= today.day <= 21
+def third_friday(today):
+    return today.weekday() == 4 and 15 <= today.day <= 21
 
 
 def tags_for(title, text):
@@ -268,7 +268,7 @@ def main():
     if args.scheduled == bool(args.slug) or (args.slug and not SLUG.fullmatch(args.slug)):
         parser.error("Select exactly one of --scheduled or --slug")
     now = datetime.now(CENTRAL)
-    if args.scheduled and not third_saturday(now.date()):
+    if args.scheduled and not third_friday(now.date()):
         return
     candidates = []
     for item in read_feed(args.feed_file):
@@ -278,7 +278,7 @@ def main():
         date = parsedate_to_datetime(item.findtext("pubDate") or "")
         if date.tzinfo is None or date > now:
             continue
-        if args.scheduled and date.astimezone(CENTRAL).date() != now.date() - timedelta(days=1):
+        if args.scheduled and date.astimezone(CENTRAL).date() != now.date():
             continue
         candidates.append((date, item, url, slug))
     if not candidates:

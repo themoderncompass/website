@@ -2,9 +2,9 @@ name: Prepare monthly newsletter PR
 
 on:
   schedule:
-    # GitHub's POSIX cron cannot express the nth weekday. Start on Saturdays;
-    # the calendar gate exits before checkout or RSS access on all but the third.
-    - cron: '23 9 * * 6'
+    # GitHub's POSIX cron cannot express the nth weekday. Run Fridays;
+    # the calendar gate skips all but the third Friday in Central time.
+    - cron: '10 6 * * 5'
       timezone: America/Chicago
   workflow_dispatch:
     inputs:
@@ -38,7 +38,7 @@ jobs:
           day=$(TZ=America/Chicago date +%-d)
           weekday=$(TZ=America/Chicago date +%u)
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || \
-            [[ "$weekday" == 6 && "$day" -ge 15 && "$day" -le 21 ]]; then
+            [[ "$weekday" == 5 && "$day" -ge 15 && "$day" -le 21 ]]; then
             echo 'proceed=true' >> "$GITHUB_OUTPUT"
           fi
 

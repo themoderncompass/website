@@ -1,19 +1,40 @@
-from datetime import date
+from datetime import date, datetime
 import unittest
+from unittest.mock import patch
+import import_newsletter as importer
 import xml.etree.ElementTree as ET
 
-from import_newsletter import Article, TAXONOMY, already_imported, identity, make_svg, tags_for, third_saturday
+from import_newsletter import Article, TAXONOMY, already_imported, identity, make_svg, tags_for, third_friday
 
 ISSUE = "https://newsletter.themoderncompass.io/p/finding-direction-from-an-unlikely-place"
 
 
 class NewsletterTest(unittest.TestCase):
-    def test_third_saturday_each_month(self):
+    def test_third_friday_each_month(self):
         for year in range(2026, 2031):
             for month in range(1, 13):
-                self.assertEqual(sum(third_saturday(date(year, month, day)) for day in range(1, 29)), 1)
-        self.assertTrue(third_saturday(date(2026, 12, 19)))
-        self.assertFalse(third_saturday(date(2026, 12, 12)))
+                self.assertEqual(sum(third_friday(date(year, month, day)) for day in range(1, 29)), 1)
+        self.assertTrue(third_friday(date(2026, 12, 18)))
+        self.assertFalse(third_friday(date(2026, 12, 19)))
+
+        self.assertTrue(third_friday(date(2027, 5, 21)))
+        self.assertFalse(third_friday(date(2027, 5, 15)))
+
+    def test_scheduled_import_selects_same_central_day(self):
+        def entry(slug, pub_date):
+            return ET.fromstring(f"<item><title>{slug}</title><link>https://newsletter.themoderncompass.io/p/{slug}</link><pubDate>{pub_date}</pubDate></item>")
+        entries = [entry("previous-day", "Fri, 21 May 2027 04:30:00 +0000"),
+                   entry("friday-issue", "Fri, 21 May 2027 11:00:00 +0000"),
+                   entry("future-issue", "Fri, 21 May 2027 12:00:00 +0000")]
+        now = datetime(2027, 5, 21, 6, 10, tzinfo=importer.CENTRAL)
+        with patch("sys.argv", ["import_newsletter.py", "--scheduled"]), \
+             patch.object(importer, "datetime") as clock, \
+             patch.object(importer, "read_feed", return_value=entries) as fetch, \
+             patch.object(importer, "already_imported", return_value=True) as existing:
+            clock.now.return_value = now
+            importer.main()
+            fetch.assert_called_once_with(None)
+            existing.assert_called_once_with("friday-issue", "https://newsletter.themoderncompass.io/p/friday-issue", "friday-issue")
 
     def test_duplicate_with_different_filename(self):
         url, slug = identity("https://newsletter.themoderncompass.io/p/reclaim-your-time")
